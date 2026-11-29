@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.svg">
-  <img src="docs/assets/brand/lockup.svg" width="220" alt="Stash" />
+  <img src="docs/assets/brand/lockup.svg" width="250" alt="stash." />
 </picture>
 
 **Everything you copy, one keystroke away.**
