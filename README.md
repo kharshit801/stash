@@ -67,7 +67,8 @@ Local builds are ad-hoc signed, so macOS asks again after each rebuild.
 | <kbd>↑</kbd> <kbd>↓</kbd> | move | <kbd>⌘</kbd><kbd>⌫</kbd> | delete |
 | <kbd>↩</kbd> | paste | <kbd>⌘</kbd><kbd>C</kbd> | copy only |
 | <kbd>⌘</kbd><kbd>1</kbd>–<kbd>9</kbd> | paste item 1–9 | <kbd>⇥</kbd> | cycle filters |
-| <kbd>esc</kbd> | clear search, then close | <kbd>⌘</kbd><kbd>,</kbd> | settings |
+| <kbd>⌘</kbd><kbd>O</kbd> | open the file, image or link | <kbd>⌘</kbd><kbd>,</kbd> | settings |
+| <kbd>esc</kbd> | clear search, then close | | |
 
 ## Settings
 
