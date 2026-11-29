@@ -1,26 +1,34 @@
-// Draws the Stash app icon (stacked cards, CRED-style) into an .iconset folder.
+// Draws the Stash app icon into an .iconset folder.
+// macOS icon grid: 824×824 body at (100,100) on a 1024 canvas, continuous corners, soft ground shadow.
+// The mark gets NeoPOP depth: a hard, solid extrusion to the bottom-right — no glow, no blur.
+// Mark geometry matches Sources/Stash/Mark.swift and docs/assets/brand/*.svg (512 grid, y-down).
 import AppKit
 
-let outDir = CommandLine.arguments[1]
-try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
-
-func c(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
+func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
             blue: CGFloat(hex & 0xFF) / 255, alpha: a)
 }
-func rr(_ r: CGRect, _ radius: CGFloat) -> CGPath { CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil) }
 
-func card(_ ctx: CGContext, _ r: CGRect, top: UInt32, bottom: UInt32, edge: CGFloat) {
-    let p = rr(r, 44)
+func drawMark(_ ctx: CGContext, _ color: CGColor) {
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -14), blur: 34, color: c(0x000000, 0.6))
-    ctx.addPath(p); ctx.setFillColor(c(bottom)); ctx.fillPath()
+    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
+    ctx.setStrokeColor(color); ctx.setFillColor(color)
+    ctx.setLineWidth(96); ctx.setLineCap(.round)
+    let p = CGMutablePath()
+    p.move(to: CGPoint(x: 356, y: 136)); p.addLine(to: CGPoint(x: 196, y: 136))
+    p.addArc(center: CGPoint(x: 196, y: 196), radius: 60, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: true)
+    p.addLine(to: CGPoint(x: 316, y: 256))
+    p.move(to: CGPoint(x: 156, y: 376)); p.addLine(to: CGPoint(x: 316, y: 376))
+    p.addArc(center: CGPoint(x: 316, y: 316), radius: 60, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: true)
+    p.addLine(to: CGPoint(x: 196, y: 256))
+    ctx.addPath(p); ctx.strokePath()
+    for c in [CGPoint(x: 368, y: 136), CGPoint(x: 144, y: 376)] {
+        ctx.fillEllipse(in: CGRect(x: c.x - 58, y: c.y - 58, width: 116, height: 116))
+    }
+    ctx.setBlendMode(.clear); ctx.setLineWidth(15)
+    ctx.move(to: CGPoint(x: 228, y: 314)); ctx.addLine(to: CGPoint(x: 284, y: 198)); ctx.strokePath()
+    ctx.endTransparencyLayer()
     ctx.restoreGState()
-    ctx.saveGState(); ctx.addPath(p); ctx.clip()
-    let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [c(top), c(bottom)] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: r.maxY), end: CGPoint(x: 0, y: r.minY), options: [])
-    ctx.restoreGState()
-    ctx.addPath(rr(r.insetBy(dx: 1.5, dy: 1.5), 43)); ctx.setStrokeColor(c(0xFFFFFF, edge)); ctx.setLineWidth(3); ctx.strokePath()
 }
 
 func render(_ px: Int) -> Data {
@@ -30,35 +38,48 @@ func render(_ px: Int) -> Data {
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     let ctx = NSGraphicsContext.current!.cgContext
-    ctx.scaleBy(x: CGFloat(px) / 1024, y: CGFloat(px) / 1024)
+    let k = CGFloat(px) / 1024
+    ctx.scaleBy(x: k, y: k)
+    ctx.translateBy(x: 0, y: 1024); ctx.scaleBy(x: 1, y: -1)   // y-down, like the SVGs
+    let space = CGColorSpace(name: CGColorSpace.sRGB)!
 
-    let base = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let path = rr(base, 186)
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 28, color: c(0x000000, 0.45))
-    ctx.addPath(path); ctx.setFillColor(c(0x0B0B0D)); ctx.fillPath()
+    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
+    let tile = CGPath(roundedRect: body, cornerWidth: 185.4, cornerHeight: 185.4, transform: nil)
+
+    ctx.saveGState()   // ground shadow (offsets are in device space)
+    ctx.setShadow(offset: CGSize(width: 0, height: -12 * k), blur: 28 * k, color: rgb(0x000000, 0.4))
+    ctx.addPath(tile); ctx.setFillColor(rgb(0x0B0B0D)); ctx.fillPath()
     ctx.restoreGState()
 
-    ctx.saveGState(); ctx.addPath(path); ctx.clip()
-    let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [c(0x232328), c(0x08080A)] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(g, start: CGPoint(x: 300, y: 924), end: CGPoint(x: 700, y: 100), options: [])
-    let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [c(0xD8C49A, 0.16), c(0xD8C49A, 0)] as CFArray, locations: [0, 1])!
-    ctx.drawRadialGradient(glow, startCenter: CGPoint(x: 512, y: 420), startRadius: 0, endCenter: CGPoint(x: 512, y: 420), endRadius: 420, options: [])
-
-    card(ctx, CGRect(x: 312, y: 560, width: 400, height: 170), top: 0x26262B, bottom: 0x1A1A1E, edge: 0.07)
-    card(ctx, CGRect(x: 266, y: 470, width: 492, height: 200), top: 0x303036, bottom: 0x202024, edge: 0.10)
-    card(ctx, CGRect(x: 220, y: 280, width: 584, height: 270), top: 0x3D3D44, bottom: 0x26262B, edge: 0.16)
-
-    ctx.addPath(rr(CGRect(x: 268, y: 462, width: 96, height: 26), 13)); ctx.setFillColor(c(0xD8C49A)); ctx.fillPath()
-    ctx.addPath(rr(CGRect(x: 268, y: 400, width: 380, height: 22), 11)); ctx.setFillColor(c(0xF4F1EA, 0.6)); ctx.fillPath()
-    ctx.addPath(rr(CGRect(x: 268, y: 350, width: 250, height: 22), 11)); ctx.setFillColor(c(0xF4F1EA, 0.28)); ctx.fillPath()
+    ctx.saveGState()   // tile
+    ctx.addPath(tile); ctx.clip()
+    let fill = CGGradient(colorsSpace: space, colors: [rgb(0x1A1A1D), rgb(0x0B0B0D)] as CFArray, locations: [0, 1])!
+    ctx.drawLinearGradient(fill, start: CGPoint(x: 0, y: 100), end: CGPoint(x: 0, y: 924), options: [])
     ctx.restoreGState()
 
-    ctx.addPath(rr(base.insetBy(dx: 2, dy: 2), 184)); ctx.setStrokeColor(c(0xFFFFFF, 0.10)); ctx.setLineWidth(4); ctx.strokePath()
+    ctx.saveGState()   // top rim light
+    ctx.addPath(CGPath(roundedRect: body.insetBy(dx: 1.5, dy: 1.5), cornerWidth: 184, cornerHeight: 184, transform: nil))
+    ctx.setLineWidth(3); ctx.replacePathWithStrokedPath(); ctx.clip()
+    let rim = CGGradient(colorsSpace: space, colors: [rgb(0xFFFFFF, 0.16), rgb(0xFFFFFF, 0.02)] as CFArray, locations: [0, 0.5])!
+    ctx.drawLinearGradient(rim, start: CGPoint(x: 0, y: 100), end: CGPoint(x: 0, y: 924), options: [.drawsAfterEndLocation])
+    ctx.restoreGState()
+
+    let s = 824 * 0.56 / 356
+    let origin = 512 - 256 * s
+    let depth = 16 * s, steps = 14
+    for i in stride(from: steps, through: 0, by: -1) {
+        let o = depth * CGFloat(i) / CGFloat(steps)
+        ctx.saveGState()
+        ctx.translateBy(x: origin + o, y: origin + o); ctx.scaleBy(x: s, y: s)
+        drawMark(ctx, i == 0 ? rgb(0xF4F1EA) : (i == 1 ? rgb(0x77736A) : rgb(0x5E5A52)))
+        ctx.restoreGState()
+    }
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }
 
+let outDir = CommandLine.arguments[1]
+try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 for (name, px) in [("16x16", 16), ("16x16@2x", 32), ("32x32", 32), ("32x32@2x", 64), ("128x128", 128),
                    ("128x128@2x", 256), ("256x256", 256), ("256x256@2x", 512), ("512x512", 512), ("512x512@2x", 1024)] {
     try! render(px).write(to: URL(fileURLWithPath: "\(outDir)/icon_\(name).png"))
