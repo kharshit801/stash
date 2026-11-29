@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-lockup-dark.svg">
-  <img src="docs/assets/logo-lockup.svg" width="176" alt="stash" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.svg">
+  <img src="docs/assets/brand/lockup.svg" width="220" alt="Stash" />
 </picture>
 
 **Everything you copy, one keystroke away.**
@@ -10,6 +10,7 @@
 A fast, native clipboard history for macOS. Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd>, type, hit <kbd>↩</kbd>.
 
 <p>
+  <a href="https://github.com/kharshit801/stash/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kharshit801/stash/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="macOS 15+" src="https://img.shields.io/badge/platform-macOS%2015%2B-000000">
   <img alt="Swift" src="https://img.shields.io/badge/swift-SwiftUI-F05138?logo=swift&logoColor=white">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-22C55E">
@@ -18,7 +19,7 @@ A fast, native clipboard history for macOS. Press <kbd>⌘</kbd><kbd>⇧</kbd><k
 </p>
 
 <p>
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#install">Install</a> ·
   <a href="#keys">Keys</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#roadmap">Roadmap</a> ·
@@ -43,21 +44,32 @@ Stash keeps all of it — text, images and files — a keystroke away, then gets
 - **Private by default.** Nothing leaves your Mac. No network, no analytics. Password-manager copies are never saved.
 - **Feels right.** Spring animations, tiny synthesized sounds, and a dark, tactile design.
 
-## Quick start
+## Install
 
-Needs macOS 15+ and Apple's command line tools (`xcode-select --install`).
+<a href="https://github.com/kharshit801/stash/releases/latest/download/Stash.dmg"><img alt="Download Stash for macOS" src="https://img.shields.io/badge/Download-Stash.dmg-0B0B0D?style=for-the-badge&logo=apple&logoColor=white"></a>
+
+macOS 15 or later · Apple Silicon and Intel
+
+1. Open **Stash.dmg** and drag Stash into **Applications**.
+2. Open Stash. macOS says it can't verify the developer — click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+Step 3 is one time only. Stash isn't notarized by Apple (that takes a paid developer account),
+but it's open source: read every line, or build it yourself.
+
+Stash lives in your menu bar. Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd> anywhere. The first <kbd>↩</kbd> asks for
+**Accessibility** — it's only used to press <kbd>⌘</kbd><kbd>V</kbd> for you. Without it, Stash copies and you paste.
+
+<details>
+<summary>Build from source</summary>
+
+Needs Apple's command line tools (`xcode-select --install`).
 
 ```sh
 git clone https://github.com/kharshit801/stash && cd stash
-./build.sh
-open build/Stash.app
+./build.sh && open build/Stash.app
 ```
-
-Stash lives in your menu bar. Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>V</kbd> anywhere.
-
-The first <kbd>↩</kbd> asks for **Accessibility** (System Settings → Privacy & Security → Accessibility) —
-it's only used to press <kbd>⌘</kbd><kbd>V</kbd> for you. Without it, Stash copies and you paste.
-Local builds are ad-hoc signed, so macOS asks again after each rebuild.
+</details>
 
 ## Keys
 
@@ -95,7 +107,7 @@ Local builds are ad-hoc signed, so macOS asks again after each rebuild.
 - [ ] Full-fidelity capture: keep rich text, spreadsheet cells and design objects intact
 - [ ] Paste as plain text (<kbd>⌥</kbd><kbd>↩</kbd>)
 - [ ] Ignore list for apps
-- [ ] Signed, notarized release and a Homebrew cask
+- [ ] Automatic updates
 
 Ideas welcome in [issues](https://github.com/kharshit801/stash/issues).
 
