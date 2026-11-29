@@ -37,7 +37,7 @@ Stash keeps all of it — text, images and files — a keystroke away, then gets
 ## Features
 
 - **Instant.** Open, search, paste. <kbd>↩</kbd> pastes straight into the app you were using.
-- **Text, images and files.** Screenshots, “Copy Image” from the browser and image files from Finder all get real previews.
+- **Text, images and files.** Screenshots, browser images, PDFs and documents all get real previews.
 - **Pin what you reuse.** <kbd>⌘</kbd><kbd>P</kbd> keeps a snippet at the top, forever.
 - **Featherweight.** Native Swift, ~40 MB of memory and ~0% CPU when idle. Images live on disk; only thumbnails are loaded.
 - **Private by default.** Nothing leaves your Mac. No network, no analytics. Password-manager copies are never saved.
