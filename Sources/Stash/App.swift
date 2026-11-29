@@ -176,10 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            let img = NSImage(systemSymbolName: "list.clipboard.fill", accessibilityDescription: "Stash")
-                ?? NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Stash")
-            img?.isTemplate = true
-            button.image = img
+            button.image = StashMark.templateImage(size: 18)
             button.appearsDisabled = monitor.paused
         }
         let menu = NSMenu()

@@ -132,10 +132,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 0) {
-                    Text("stash").font(.system(size: 13, weight: .heavy)).tracking(-0.3).foregroundStyle(Theme.text2)
-                    Text(".").font(.system(size: 13, weight: .heavy)).foregroundStyle(Theme.champagne)
-                }
+                Wordmark(size: 11, color: Theme.text2)
                 Text("Settings").font(.system(size: 26, weight: .heavy)).tracking(-0.8).foregroundStyle(Theme.text1)
                 Text("Make it yours.").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text3)
             }
@@ -197,7 +194,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Version 1.1  ·  Built for speed")
+            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")  ·  Built for speed")
                 .font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.text3)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 16)
