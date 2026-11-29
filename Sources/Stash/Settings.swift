@@ -132,7 +132,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Wordmark(size: 11, color: Theme.text2)
+                Wordmark(size: 13, color: Theme.text2)
                 Text("Settings").font(.system(size: 26, weight: .heavy)).tracking(-0.8).foregroundStyle(Theme.text1)
                 Text("Make it yours.").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text3)
             }

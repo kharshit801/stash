@@ -69,7 +69,7 @@ struct PanelView: View {
 
     private var footer: some View {
         HStack(spacing: 13) {
-            Wordmark(size: 11.5)
+            Wordmark(size: 14)
             Button { model.onOpenSettings?() } label: {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 11, weight: .semibold))
