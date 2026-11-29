@@ -26,6 +26,8 @@ jobs:
           echo "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k ci "$KC" > /dev/null
+          # codesign only searches keychains on the user search list
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | sed 's/"//g')
           rm "$RUNNER_TEMP/cert.p12"
           echo "SIGN_KEYCHAIN=$KC" >> "$GITHUB_ENV"
           echo "SIGN_IDENTITY=Stash Self-Signed" >> "$GITHUB_ENV"
