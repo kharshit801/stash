@@ -1,7 +1,7 @@
 // Draws the Stash app icon into an .iconset folder.
 // macOS icon grid: 824×824 body at (100,100) on a 1024 canvas, continuous corners, soft ground shadow.
 // The mark gets NeoPOP depth: a hard, solid extrusion to the bottom-right — no glow, no blur.
-// Mark geometry matches Sources/Stash/Mark.swift and docs/assets/brand/*.svg (512 grid, y-down).
+// Mark geometry matches Sources/Stash/Mark.swift and docs/assets/brand/*.svg (512 grid, y-down, mark in 64…448).
 import AppKit
 
 func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
@@ -11,23 +11,21 @@ func rgb(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
 
 func drawMark(_ ctx: CGContext, _ color: CGColor) {
     ctx.saveGState()
-    ctx.beginTransparencyLayer(auxiliaryInfo: nil)
-    ctx.setStrokeColor(color); ctx.setFillColor(color)
-    ctx.setLineWidth(96); ctx.setLineCap(.round)
-    let p = CGMutablePath()
-    p.move(to: CGPoint(x: 356, y: 136)); p.addLine(to: CGPoint(x: 196, y: 136))
-    p.addArc(center: CGPoint(x: 196, y: 196), radius: 60, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: true)
-    p.addLine(to: CGPoint(x: 316, y: 256))
-    p.move(to: CGPoint(x: 156, y: 376)); p.addLine(to: CGPoint(x: 316, y: 376))
-    p.addArc(center: CGPoint(x: 316, y: 316), radius: 60, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: true)
-    p.addLine(to: CGPoint(x: 196, y: 256))
-    ctx.addPath(p); ctx.strokePath()
-    for c in [CGPoint(x: 368, y: 136), CGPoint(x: 144, y: 376)] {
-        ctx.fillEllipse(in: CGRect(x: c.x - 58, y: c.y - 58, width: 116, height: 116))
+    ctx.setStrokeColor(color)
+    ctx.setFillColor(color)
+    // 45° capsule: round ends touch two opposite edges of the 384 square (64…448).
+    ctx.setLineWidth(180.48)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: 154.24, y: 154.24))
+    ctx.addLine(to: CGPoint(x: 357.76, y: 357.76))
+    ctx.strokePath()
+    // Corner triangles (legs 0.42 of the side).
+    for tri in [[CGPoint(x: 286.72, y: 64), CGPoint(x: 448, y: 64), CGPoint(x: 448, y: 225.28)],
+            [CGPoint(x: 64, y: 286.72), CGPoint(x: 64, y: 448), CGPoint(x: 225.28, y: 448)]] {
+        ctx.addLines(between: tri)
+        ctx.closePath()
     }
-    ctx.setBlendMode(.clear); ctx.setLineWidth(15)
-    ctx.move(to: CGPoint(x: 228, y: 314)); ctx.addLine(to: CGPoint(x: 284, y: 198)); ctx.strokePath()
-    ctx.endTransparencyLayer()
+    ctx.fillPath()
     ctx.restoreGState()
 }
 
@@ -64,9 +62,9 @@ func render(_ px: Int) -> Data {
     ctx.drawLinearGradient(rim, start: CGPoint(x: 0, y: 100), end: CGPoint(x: 0, y: 924), options: [.drawsAfterEndLocation])
     ctx.restoreGState()
 
-    let s = 824 * 0.56 / 356
+    let s = 824 * 0.50 / 384                // mark spans half the body
     let origin = 512 - 256 * s
-    let depth = 16 * s, steps = 14
+    let depth = 18 * s, steps = 14
     for i in stride(from: steps, through: 0, by: -1) {
         let o = depth * CGFloat(i) / CGFloat(steps)
         ctx.saveGState()
