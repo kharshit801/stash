@@ -134,6 +134,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// Clicking Stash in the Dock or Finder while it's running opens the panel.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panel.show()
+        return false
+    }
+
     private func use(_ item: ClipItem, paste: Bool) {
         monitor.ignoreChangeCount = Paster.write(item)
         panel.hide(animated: false)
