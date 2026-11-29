@@ -81,8 +81,16 @@ final class ClipboardMonitor {
             }
             let paths = urls.map(\.path)
             let title = paths.count == 1 ? (paths[0] as NSString).lastPathComponent : "\(paths.count) files"
-            store.add(ClipItem(kind: .file, snippet: title, text: paths.joined(separator: "\n"), filePaths: paths,
-                               sourceApp: app, sourceBundleID: bid))
+            let item = ClipItem(kind: .file, snippet: title, text: paths.joined(separator: "\n"), filePaths: paths,
+                                sourceApp: app, sourceBundleID: bid)
+            store.add(item)
+            // Show up instantly with an icon; the Quick Look preview (PDF page etc.) drops in when ready.
+            if urls.count == 1, let added = store.items.first, added.filePaths == paths, added.thumbFile == nil {
+                FileThumbnails.make(for: urls[0]) { [weak self] name, size in
+                    guard let name else { return }
+                    self?.store.setThumbnail(name, size: size, for: added.id)
+                }
+            }
             return
         }
 

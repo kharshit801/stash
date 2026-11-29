@@ -107,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.model.onOpenSettings = { [weak self] in self?.openSettings() }
 
         store.upgradeImageFiles()
+        store.backfillFileThumbnails()
         monitor.paused = UserDefaults.standard.bool(forKey: "paused")
         monitor.start()
 

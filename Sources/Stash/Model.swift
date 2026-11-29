@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import CryptoKit
 import ImageIO
+import QuickLookThumbnailing
 import UniformTypeIdentifiers
 
 // MARK: - Clip item
@@ -71,7 +72,13 @@ struct ClipItem: Codable, Identifiable, Equatable {
             m.append(("DIMENSIONS", "\(imageWidth) × \(imageHeight)"))
             m.append(("SIZE", Fmt.bytes(byteSize)))
         case .file:
-            m.append(("ITEMS", "\(filePaths.count)"))
+            if filePaths.count == 1 {
+                let url = URL(fileURLWithPath: filePaths[0])
+                m.append(("KIND", UTType(filenameExtension: url.pathExtension)?.localizedDescription?.capitalized ?? "File"))
+                if byteSize > 0 { m.append(("SIZE", Fmt.bytes(byteSize))) }
+            } else {
+                m.append(("ITEMS", "\(filePaths.count)"))
+            }
         }
         return m
     }
@@ -173,6 +180,28 @@ final class HistoryStore: ObservableObject {
             DispatchQueue.main.async {
                 guard let self, !upgraded.isEmpty else { return }
                 self.commit(self.items.map { upgraded[$0.id] ?? $0 })
+            }
+        }
+    }
+
+    /// Attach a Quick Look thumbnail that finished rendering after the item was added.
+    func setThumbnail(_ name: String, size: Int, for id: UUID) {
+        guard let i = items.firstIndex(where: { $0.id == id }) else {
+            io.async { try? FileManager.default.removeItem(at: Paths.image(name)) }
+            return
+        }
+        var list = items
+        list[i].thumbFile = name
+        if size > 0 { list[i].byteSize = size }
+        commit(list)
+    }
+
+    /// Single files saved before previews existed (or whose preview failed) get one now.
+    func backfillFileThumbnails() {
+        for item in items where item.kind == .file && item.filePaths.count == 1 && item.thumbFile == nil {
+            FileThumbnails.make(for: URL(fileURLWithPath: item.filePaths[0])) { [weak self] name, size in
+                guard let name else { return }
+                self?.setThumbnail(name, size: size, for: item.id)
             }
         }
     }
@@ -328,6 +357,25 @@ enum ImageProcessor {
         guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return false }
         CGImageDestinationAddImage(dest, img, nil)
         return CGImageDestinationFinalize(dest)
+    }
+}
+
+/// Quick Look previews for files (PDF pages, documents, videos…), rendered once at capture and
+/// stored next to image thumbnails. Files with no visual preview get nil and keep their icon.
+enum FileThumbnails {
+    static func make(for url: URL, completion: @escaping (_ name: String?, _ size: Int) -> Void) {
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int ?? 0
+        guard FileManager.default.fileExists(atPath: url.path) else { completion(nil, 0); return }
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 360, height: 360),
+                                                   scale: 2, representationTypes: .thumbnail)
+        QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { rep, _ in
+            var name: String?
+            if let cg = rep?.cgImage {
+                let n = "\(UUID().uuidString)-thumb.png"
+                if ImageProcessor.writePNG(cg, to: Paths.image(n)) { name = n }
+            }
+            DispatchQueue.main.async { completion(name, size) }
+        }
     }
 }
 

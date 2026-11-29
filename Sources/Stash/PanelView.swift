@@ -307,8 +307,14 @@ struct RowIcon: View {
                 symbol("photo")
             }
         case .file:
-            Image(nsImage: FileIcons.icon(item.filePaths.first ?? "/"))
-                .resizable().frame(width: 22, height: 22)
+            if let thumb = ImageCache.shared.thumb(item) {
+                Image(nsImage: thumb).resizable().scaledToFill()
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            } else {
+                Image(nsImage: FileIcons.icon(item.filePaths.first ?? "/"))
+                    .resizable().frame(width: 22, height: 22)
+            }
         case .text:
             if let icon = AppIcons.icon(for: item.sourceBundleID) {
                 Image(nsImage: icon).resizable().frame(width: 20, height: 20)
@@ -378,6 +384,23 @@ struct PreviewPane: View {
             } else {
                 Text("Image unavailable").foregroundStyle(Theme.text3)
             }
+        case .file where item.filePaths.count == 1 && ImageCache.shared.thumb(item) != nil:
+            // Single file with a Quick Look preview: show the page/frame like an image, name underneath.
+            let path = item.filePaths[0]
+            VStack(spacing: 14) {
+                Image(nsImage: ImageCache.shared.thumb(item)!).resizable().scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
+                    .frame(maxHeight: .infinity)
+                HStack(spacing: 8) {
+                    Image(nsImage: FileIcons.icon(path)).resizable().frame(width: 16, height: 16)
+                    Text((path as NSString).lastPathComponent)
+                        .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.text1)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.vertical, 22)
         case .file:
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
