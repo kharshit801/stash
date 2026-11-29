@@ -51,6 +51,25 @@ struct ClipItem: Codable, Identifiable, Equatable {
         return filePaths.contains { $0.range(of: token, options: opts) != nil }
     }
 
+    /// What ⌘O opens: the file(s), the stored image, or a copied link. Nil for plain text.
+    var openTargets: [URL] {
+        switch kind {
+        case .file:
+            return filePaths.map { URL(fileURLWithPath: $0) }
+        case .image:
+            if let path = filePaths.first { return [URL(fileURLWithPath: path)] }
+            return imageFile.map { [Paths.image($0)] } ?? []
+        case .text:
+            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !t.contains(where: \.isWhitespace), t.count < 4096,
+                  let url = URL(string: t), let scheme = url.scheme?.lowercased(),
+                  ["http", "https", "mailto"].contains(scheme) else { return [] }
+            return [url]
+        }
+    }
+
+    var canOpen: Bool { !openTargets.isEmpty }
+
     var subtitle: String {
         [sourceApp, Fmt.relative(date)].compactMap { $0 }.joined(separator: "  ·  ")
     }

@@ -33,7 +33,7 @@ struct PanelView: View {
                 ClipList(model: model, scroller: model.scroller).frame(width: 322)
                 Hairline(vertical: true)
                 // Preview swaps instantly (no cross-fade): re-laying out text every frame was a big source of jank.
-                PreviewPane(item: model.selected)
+                PreviewPane(item: model.selected) { model.openSelected() }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transaction { $0.animation = nil }
             }
@@ -68,7 +68,7 @@ struct PanelView: View {
     // MARK: Footer
 
     private var footer: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 13) {
             HStack(spacing: 0) {
                 Text("stash").font(.system(size: 14, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.text1)
                 Text(".").font(.system(size: 14, weight: .heavy)).foregroundStyle(Theme.champagne)
@@ -88,6 +88,10 @@ struct PanelView: View {
                 .contentTransition(.numericText())
             Spacer()
             KeyHint(keys: ["↩"], label: "Paste")
+            // Always present, only dimmed when not openable — so the footer never re-flows.
+            KeyHint(keys: ["⌘", "O"], label: "Open")
+                .opacity(model.selected?.canOpen == true ? 1 : 0.35)
+                .animation(.easeOut(duration: 0.15), value: model.selected?.canOpen == true)
             KeyHint(keys: ["⌘", "P"], label: model.selected?.pinned == true ? "Unpin" : "Pin", reserve: ["Pin", "Unpin"])
             KeyHint(keys: ["⌘", "⌫"], label: "Delete")
             KeyHint(keys: ["⇥"], label: "Filter")
@@ -331,6 +335,7 @@ struct RowIcon: View {
 
 struct PreviewPane: View {
     let item: ClipItem?
+    var onOpen: () -> Void = {}
 
     var body: some View {
         ZStack {
@@ -378,6 +383,8 @@ struct PreviewPane: View {
         case .image:
             if let img = ImageCache.shared.thumb(item) {
                 Image(nsImage: img).resizable().scaledToFit()
+                    .onTapGesture(perform: onOpen)
+                    .help("Click or press ⌘O to open")
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
                     .padding(28)
@@ -389,6 +396,8 @@ struct PreviewPane: View {
             let path = item.filePaths[0]
             VStack(spacing: 14) {
                 Image(nsImage: ImageCache.shared.thumb(item)!).resizable().scaledToFit()
+                    .onTapGesture(perform: onOpen)
+                    .help("Click or press ⌘O to open")
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1))
                     .frame(maxHeight: .infinity)
@@ -472,7 +481,7 @@ struct KeyHint: View {
     var reserve: [String] = []
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             HStack(spacing: 2) { ForEach(keys, id: \.self) { Keycap(label: $0) } }
                 .padding(.bottom, 2) // room for the keycap's drop layer inside the flattened layer
                 .drawingGroup()
@@ -482,6 +491,8 @@ struct KeyHint: View {
                     Text(word)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Theme.text2)
+                        .lineLimit(1)
+                        .fixedSize()   // never wrap or squeeze a hint label
                         .opacity(word == label ? 1 : 0)
                 }
             }

@@ -159,6 +159,14 @@ final class PanelModel: ObservableObject {
         onActivate?(item, paste)
     }
 
+    var onOpen: ((ClipItem) -> Void)?
+
+    func openSelected() {
+        guard let item = selected else { return }
+        guard item.canOpen else { Sound.play(.remove); return }
+        onOpen?(item)
+    }
+
     func activate(index: Int) {
         guard results.indices.contains(index) else { return }
         selection = index
@@ -290,6 +298,7 @@ final class PanelController {
             case 35 where cmd: self.model.togglePin(); return nil          // ⌘P
             case 8 where cmd && !mods.contains(.shift): self.model.activate(paste: false); return nil // ⌘C
             case 43 where cmd: self.model.onOpenSettings?(); return nil    // ⌘,
+            case 31 where cmd: self.model.openSelected(); return nil       // ⌘O
             default:
                 if cmd, let i = Self.digitKeys.firstIndex(of: e.keyCode) {
                     self.model.activate(index: i)

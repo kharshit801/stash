@@ -105,6 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel = PanelController(store: store)
         panel.model.onActivate = { [weak self] item, paste in self?.use(item, paste: paste) }
         panel.model.onOpenSettings = { [weak self] in self?.openSettings() }
+        panel.model.onOpen = { [weak self] item in self?.open(item) }
 
         store.upgradeImageFiles()
         store.backfillFileThumbnails()
@@ -155,6 +156,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             if !item.pinned { self?.store.bump(item.id) }
         }
+    }
+
+    private func open(_ item: ClipItem) {
+        let targets = item.openTargets
+        let missing = targets.filter { $0.isFileURL && !FileManager.default.fileExists(atPath: $0.path) }
+        guard missing.isEmpty else {
+            Sound.play(.remove)
+            HUD.shared.show("Can't open — file moved or deleted", detail: missing.first?.lastPathComponent, icon: "questionmark")
+            return
+        }
+        panel.hide(animated: false)
+        Sound.play(.open)
+        targets.forEach { NSWorkspace.shared.open($0) }
     }
 
     // MARK: Menu bar
